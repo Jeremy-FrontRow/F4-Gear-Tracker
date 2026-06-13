@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>F4 Foils Gear Loan Tracker</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f2;
+    color: #1a1a1a;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e0;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .page-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-header h1 span {
+    font-size: 13px;
+    font-weight: 400;
+    color: #888;
+  }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: #f5f5f2;
+    border-radius: 10px;
+    padding: 8px 16px;
+    text-align: center;
+    min-width: 80px;
+  }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 600;
+    color: #111;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: #888;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+
+  .main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e5e0;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 10px 16px;
+    background: #fafaf8;
+    border-bottom: 1px solid #e5e5e0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #888;
+  }
+
+  .add-row {
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  select, input[type="text"], input[type="date"] {
+    font-size: 14px;
+    padding: 7px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    outline: none;
+    font-family: inherit;
+  }
+
+  select:focus, input:focus {
+    border-color: #888;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.06);
+  }
+
+  #sel-product { flex: 2; min-width: 180px; }
+  #inp-person { flex: 1; min-width: 120px; }
+  #inp-date { min-width: 130px; }
+  #inp-note { flex: 1.5; min-width: 130px; }
+
+  .btn {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background 0.12s;
+  }
+
+  .btn:hover { background: #f5f5f2; }
+
+  .btn-primary {
+    background: #111;
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .btn-primary:hover { background: #333; }
+
+  .btn-sm {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .btn-danger {
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
+
+  .btn-danger:hover { background: #fef2f2; }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e5e0;
+    align-items: center;
+  }
+
+  .controls input[type="text"] {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e5e5e0;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-size: 13px;
+    padding: 4px 14px;
+    border: 1px solid #ddd;
+    border-radius: 99px;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+
+  .tab:hover { background: #f5f5f2; }
+
+  .tab.active {
+    background: #111;
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 9px 14px;
+    border-bottom: 1px solid #e5e5e0;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f0f0ed;
+    color: #111;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf8; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-out { background: #fef3c7; color: #92400e; }
+  .badge-in  { background: #dcfce7; color: #166534; }
+
+  .cat-tag {
+    font-size: 11px;
+    color: #666;
+    background: #f5f5f2;
+    padding: 2px 8px;
+    border-radius: 99px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .history-note {
+    font-size: 11px;
+    color: #aaa;
+    margin-left: 6px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #aaa;
+    font-size: 14px;
+  }
+
+  .action-cell { white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+
+  @media (max-width: 600px) {
+    .page-header { flex-direction: column; align-items: flex-start; }
+    .add-row { flex-direction: column; }
+    #sel-product, #inp-person, #inp-date, #inp-note { width: 100%; min-width: 0; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>F4 Foils &mdash; Gear Loan Tracker <span>Front Row Marketing</span></h1>
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="stat-out">0</div><div class="stat-lbl">Out on loan</div></div>
+    <div class="stat"><div class="stat-num" id="stat-in">0</div><div class="stat-lbl">Available</div></div>
+    <div class="stat"><div class="stat-num" id="stat-people">0</div><div class="stat-lbl">Borrowers</div></div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="card">
+    <div class="card-header">Log a loan</div>
+    <div class="add-row">
+      <select id="sel-product">
+        <option value="">Select product...</option>
+      </select>
+      <input id="inp-person" type="text" placeholder="Borrower name" />
+      <input id="inp-date" type="date" />
+      <input id="inp-note" type="text" placeholder="Notes (optional)" />
+      <button class="btn btn-primary" onclick="addLoan()">+ Log loan</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search product or person..." oninput="render()" />
+      <select id="filter-cat" onchange="render()">
+        <option value="">All categories</option>
+        <option value="Wingfoil">Wingfoil</option>
+        <option value="Surf">Surf</option>
+        <option value="Downwind">Downwind</option>
+        <option value="Wings">Wings</option>
+      </select>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab active" onclick="setTab('all', this)">All</button>
+      <button class="tab" onclick="setTab('out', this)">Out on loan</button>
+      <button class="tab" onclick="setTab('in', this)">Available</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:180px;">Product</th>
+            <th>Category</th>
+            <th>Borrower</th>
+            <th>Date out</th>
+            <th style="min-width:120px;">Notes</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty-state" class="empty" style="display:none;">No items match your filter.</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const PRODUCTS = [
+  {name:"GP 108 Tuttle mast", cat:"Wingfoil"},
+  {name:"GP 107 Tuttle mast", cat:"Wingfoil"},
+  {name:"GP 106 Tuttle mast", cat:"Wingfoil"},
+  {name:"GP Tuttle mast TX", cat:"Wingfoil"},
+  {name:"SR Plate Hybrid Mast", cat:"Wingfoil"},
+  {name:"SR Tuttle Hybrid Mast", cat:"Wingfoil"},
+  {name:"GP Plate mast RC", cat:"Wingfoil"},
+  {name:"GP Wahoo Wingfoil", cat:"Wingfoil"},
+  {name:"GP Wahoo Wingfoil TE", cat:"Wingfoil"},
+  {name:"GP Orca", cat:"Wingfoil"},
+  {name:"GP Hoki Wingfoil", cat:"Wingfoil"},
+  {name:"GP Cobia Wingfoil", cat:"Wingfoil"},
+  {name:"Wingfoil Stabilizer - S", cat:"Wingfoil"},
+  {name:"Wingfoil Stabilizer - XS", cat:"Wingfoil"},
+  {name:"GP Plate mast AX", cat:"Surf"},
+  {name:"GP Manta", cat:"Surf"},
+  {name:"Surf stabilizer - S", cat:"Surf"},
+  {name:"Surf Stabilizer - XS", cat:"Surf"},
+  {name:"Whiny Surf board", cat:"Surf"},
+  {name:"GP Hammerhead", cat:"Downwind"},
+  {name:"Downwind stabilizer - S", cat:"Downwind"},
+  {name:"Downwind stabilizer - XS", cat:"Downwind"},
+  {name:"Paddle Foil TE", cat:"Downwind"},
+  {name:"Makani CR", cat:"Wings"},
+  {name:"Makani Evo", cat:"Wings"},
+  {name:"Mya Wings V3 Hybrid", cat:"Wings"}
+];
+
+let loans = [];
+try { loans = JSON.parse(localStorage.getItem('f4loans') || '[]'); } catch(e) { loans = []; }
+let activeTab = 'all';
+
+function save() {
+  try { localStorage.setItem('f4loans', JSON.stringify(loans)); } catch(e) {}
+}
+
+function init() {
+  const sel = document.getElementById('sel-product');
+  const cats = [...new Set(PRODUCTS.map(p => p.cat))];
+  cats.forEach(c => {
+    const grp = document.createElement('optgroup');
+    grp.label = c;
+    PRODUCTS.filter(p => p.cat === c).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name + '||' + p.cat;
+      opt.textContent = p.name;
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  });
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('inp-date').value = today;
+  render();
+}
+
+function addLoan() {
+  const selVal = document.getElementById('sel-product').value;
+  const person = document.getElementById('inp-person').value.trim();
+  const date = document.getElementById('inp-date').value;
+  if (!selVal || !person) {
+    alert('Please select a product and enter a borrower name.');
+    return;
+  }
+  const [name, cat] = selVal.split('||');
+  loans.push({
+    id: Date.now(),
+    product: name,
+    cat,
+    person,
+    date,
+    note: document.getElementById('inp-note').value.trim(),
+    returned: false
+  });
+  save();
+  document.getElementById('inp-person').value = '';
+  document.getElementById('inp-note').value = '';
+  document.getElementById('sel-product').value = '';
+  render();
+}
+
+function markReturned(id) {
+  const l = loans.find(x => x.id === id);
+  if (l) { l.returned = true; save(); render(); }
+}
+
+function removeLoan(id) {
+  if (!confirm('Remove this loan record?')) return;
+  loans = loans.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function setTab(t, el) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+
+  const allItems = [];
+
+  PRODUCTS.forEach(p => {
+    if (cat && p.cat !== cat) return;
+    const activeLoan = loans.find(l => l.product === p.name && !l.returned);
+    const isOut = !!activeLoan;
+
+    if (q) {
+      const matchProduct = p.name.toLowerCase().includes(q);
+      const matchPerson = activeLoan && activeLoan.person.toLowerCase().includes(q);
+      if (!matchProduct && !matchPerson) return;
+    }
+
+    if (activeTab === 'out' && !isOut) return;
+    if (activeTab === 'in' && isOut) return;
+
+    allItems.push({ p, activeLoan, isOut });
+  });
+
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty-state');
+
+  if (allItems.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = allItems.map(({ p, activeLoan, isOut }) => {
+      const l = activeLoan;
+      const pastLoans = loans.filter(x => x.product === p.name && x.returned);
+      const hist = pastLoans.length > 0
+        ? `<span class="history-note">(${pastLoans.length} past loan${pastLoans.length > 1 ? 's' : ''})</span>`
+        : '';
+      const actions = isOut
+        ? `<div class="action-cell">
+             <button class="btn btn-sm" onclick="markReturned(${l.id})">Returned</button>
+             <button class="btn btn-sm btn-danger" onclick="removeLoan(${l.id})">Remove</button>
+           </div>`
+        : '';
+      return `<tr>
+        <td><strong>${p.name}</strong>${isOut ? '' : ' ' + hist}</td>
+        <td><span class="cat-tag">${p.cat}</span></td>
+        <td>${isOut ? l.person : '<span style="color:#aaa;">—</span>'}</td>
+        <td style="white-space:nowrap;">${isOut ? (l.date || '—') : '<span style="color:#aaa;">—</span>'}</td>
+        <td style="font-size:13px;color:#666;max-width:160px;">${isOut && l.note ? l.note : ''}</td>
+        <td>${isOut
+          ? '<span class="badge badge-out">Out on loan</span>'
+          : '<span class="badge badge-in">Available</span>'}</td>
+        <td>${actions}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const outCount = loans.filter(l => !l.returned).length;
+  const inCount = PRODUCTS.length - outCount;
+  const people = new Set(loans.filter(l => !l.returned).map(l => l.person));
+  document.getElementById('stat-out').textContent = outCount;
+  document.getElementById('stat-in').textContent = Math.max(0, inCount);
+  document.getElementById('stat-people').textContent = people.size;
+}
+
+init();
+</script>
+</body>
+</html>
